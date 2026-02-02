@@ -21,7 +21,7 @@ public class Facturador {
 	static final double MULTIPLICADOR_TOTAL = 1.21;
 
 	// Repertorio de conciertos del grupo
-	static String[][] repertorio = {
+	static String[][] conciertos = {
 		 {"Tributo Robe", "heavy"}
 		,{"Homaneje Queen", "rock"}
 		,{"Magia Knoppler", "rock"}
@@ -29,7 +29,7 @@ public class Facturador {
 	};
 
 	// Actuaciones realizadas indicando el concierto ofrecido y audiencias obtenidas.
-	static Integer[][] actuaciones = {{0, 2000}, {2, 1200}, {0, 950}, {3, 1440}};
+	static Integer[][] actuacionesRealizadas = {{0, 2000}, {2, 1200}, {0, 950}, {3, 1440}};
 
 	static String cliente = "Ayuntamiento de Badajoz";
 
@@ -40,20 +40,20 @@ public class Facturador {
 		System.out.println("FACTURA DE ACTUACIONES");
 		System.out.println("Cliente: " + cliente);
 
-		for(int i = 0; i < actuaciones.length; i++){
-			Integer iConcierto = actuaciones[i][0];
+		for(int i = 0; i < actuacionesRealizadas.length; i++){
+			Integer indiceConcierto = actuacionesRealizadas[i][0];
 			Double importeActuacion = 0d;
 
-			switch (repertorio[iConcierto][1]){
+			switch (conciertos[indiceConcierto][1]){
 				case "heavy":
 					importeActuacion = BASE_HEAVY;
-					if (actuaciones[i][1] > UMBRAL_HEAVY)
-						importeActuacion += EXTRA_HEAVY * (actuaciones[i][1] - UMBRAL_HEAVY);
+					if (actuacionesRealizadas[i][1] > UMBRAL_HEAVY)
+						importeActuacion += EXTRA_HEAVY * (actuacionesRealizadas[i][1] - UMBRAL_HEAVY);
 					break;
 				case "rock":
 					importeActuacion = BASE_ROCK;
-					if (actuaciones[i][1] > UMBRAL_ROCK)
-						importeActuacion += EXTRA_ROCK * (actuaciones[i][1] - UMBRAL_ROCK);
+					if (actuacionesRealizadas[i][1] > UMBRAL_ROCK)
+						importeActuacion += EXTRA_ROCK * (actuacionesRealizadas[i][1] - UMBRAL_ROCK);
 					break;
 				default:
 					throw new Exception("Tipo de concierto desconocido.");
@@ -61,12 +61,12 @@ public class Facturador {
 			
 			totalFactura += importeActuacion;
 
-			creditos += Math.max(actuaciones[i][1] - UMBRAL_CREDITOS, 0);
-			if (repertorio[iConcierto][1].equals("heavy"))
-				creditos += actuaciones[i][1] / DIVISOR_CREDITOS_HEAVY;
+			creditos += Math.max(actuacionesRealizadas[i][1] - UMBRAL_CREDITOS, 0);
+			if (conciertos[indiceConcierto][1].equals("heavy"))
+				creditos += actuacionesRealizadas[i][1] / DIVISOR_CREDITOS_HEAVY;
 
-			System.out.println("\tConcierto: " + repertorio[iConcierto][0]);
-			System.out.println("\t\tAsistentes: " + actuaciones[i][1]);
+			System.out.println("\tConcierto: " + conciertos[indiceConcierto][0]);
+			System.out.println("\t\tAsistentes: " + actuacionesRealizadas[i][1]);
 		}
 		System.out.println("BASE IMPONIBLE: " + totalFactura + " euros");
 		System.out.printf("IVA (21%%): %.2f euros\n", totalFactura * IVA);
