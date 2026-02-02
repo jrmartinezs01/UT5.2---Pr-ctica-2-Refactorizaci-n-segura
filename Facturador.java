@@ -1,6 +1,26 @@
-public class Facturador{
+public class Facturador {
 
-	//Repertorio de conciertos del grupo
+	// Constantes para bases de precio
+	static final double BASE_HEAVY = 4000.0;
+	static final double BASE_ROCK = 3000.0;
+	
+	// Constantes para umbrales de asistentes
+	static final int UMBRAL_HEAVY = 500;
+	static final int UMBRAL_ROCK = 1000;
+	
+	// Constantes para extras por asistente adicional
+	static final double EXTRA_HEAVY = 20.0;
+	static final double EXTRA_ROCK = 30.0;
+	
+	// Constantes para créditos
+	static final int UMBRAL_CREDITOS = 500;
+	static final int DIVISOR_CREDITOS_HEAVY = 5;
+	
+	// Constantes para IVA
+	static final double IVA = 0.21;
+	static final double MULTIPLICADOR_TOTAL = 1.21;
+
+	// Repertorio de conciertos del grupo
 	static String[][] repertorio = {
 		 {"Tributo Robe", "heavy"}
 		,{"Homaneje Queen", "rock"}
@@ -8,7 +28,7 @@ public class Facturador{
 		,{"Demonios Rojos", "heavy"}
 	};
 
-	//Actuaciones realizadas indicando el concierto ofrecido y audiencias obtenidas.
+	// Actuaciones realizadas indicando el concierto ofrecido y audiencias obtenidas.
 	static Integer[][] actuaciones = {{0, 2000}, {2, 1200}, {0, 950}, {3, 1440}};
 
 	static String cliente = "Ayuntamiento de Badajoz";
@@ -26,14 +46,14 @@ public class Facturador{
 
 			switch (repertorio[iConcierto][1]){
 				case "heavy":
-					importeActuacion = 4000d;
-					if (actuaciones[i][1] > 500)
-						importeActuacion += 20 * (actuaciones[i][1] - 500);
+					importeActuacion = BASE_HEAVY;
+					if (actuaciones[i][1] > UMBRAL_HEAVY)
+						importeActuacion += EXTRA_HEAVY * (actuaciones[i][1] - UMBRAL_HEAVY);
 					break;
 				case "rock":
-					importeActuacion = 3000d;
-					if (actuaciones[i][1] > 1000)
-						importeActuacion += 30 * (actuaciones[i][1] - 1000);
+					importeActuacion = BASE_ROCK;
+					if (actuaciones[i][1] > UMBRAL_ROCK)
+						importeActuacion += EXTRA_ROCK * (actuaciones[i][1] - UMBRAL_ROCK);
 					break;
 				default:
 					throw new Exception("Tipo de concierto desconocido.");
@@ -41,17 +61,16 @@ public class Facturador{
 			
 			totalFactura += importeActuacion;
 
-			creditos += Math.max(actuaciones[i][1] - 500, 0);
+			creditos += Math.max(actuaciones[i][1] - UMBRAL_CREDITOS, 0);
 			if (repertorio[iConcierto][1].equals("heavy"))
-				creditos += actuaciones[i][1] / 5;
+				creditos += actuaciones[i][1] / DIVISOR_CREDITOS_HEAVY;
 
 			System.out.println("\tConcierto: " + repertorio[iConcierto][0]);
 			System.out.println("\t\tAsistentes: " + actuaciones[i][1]);
 		}
 		System.out.println("BASE IMPONIBLE: " + totalFactura + " euros");
-		System.out.printf("IVA (21%%): %.2f euros\n", totalFactura * 0.21);
-		System.out.printf("TOTAL FACTURA: %.2f euros\n", totalFactura * 1.21);
+		System.out.printf("IVA (21%%): %.2f euros\n", totalFactura * IVA);
+		System.out.printf("TOTAL FACTURA: %.2f euros\n", totalFactura * MULTIPLICADOR_TOTAL);
 		System.out.println("Créditos obtenidos: " + creditos);
-
 	}
 }
