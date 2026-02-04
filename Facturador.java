@@ -1,5 +1,15 @@
 public class Facturador {
 
+	// Enum para tipos de concierto
+	enum TipoConcierto {
+		HEAVY,
+		ROCK;
+		
+		public static TipoConcierto fromString(String tipo) {
+			return TipoConcierto.valueOf(tipo.toUpperCase());
+		}
+	}
+
 	// Constantes para bases de precio
 	static final double BASE_HEAVY = 4000.0;
 	static final double BASE_ROCK = 3000.0;
@@ -42,35 +52,49 @@ public class Facturador {
 
 		for(int i = 0; i < actuacionesRealizadas.length; i++){
 			Integer indiceConcierto = actuacionesRealizadas[i][0];
-			Double importeActuacion = 0d;
-
-			switch (conciertos[indiceConcierto][1]){
-				case "heavy":
-					importeActuacion = BASE_HEAVY;
-					if (actuacionesRealizadas[i][1] > UMBRAL_HEAVY)
-						importeActuacion += EXTRA_HEAVY * (actuacionesRealizadas[i][1] - UMBRAL_HEAVY);
-					break;
-				case "rock":
-					importeActuacion = BASE_ROCK;
-					if (actuacionesRealizadas[i][1] > UMBRAL_ROCK)
-						importeActuacion += EXTRA_ROCK * (actuacionesRealizadas[i][1] - UMBRAL_ROCK);
-					break;
-				default:
-					throw new Exception("Tipo de concierto desconocido.");
-			}
+			Integer asistentes = actuacionesRealizadas[i][1];
+			
+			TipoConcierto tipoConcierto = TipoConcierto.fromString(conciertos[indiceConcierto][1]);
+			Double importeActuacion = calcularImporteActuacion(tipoConcierto, asistentes);
 			
 			totalFactura += importeActuacion;
-
-			creditos += Math.max(actuacionesRealizadas[i][1] - UMBRAL_CREDITOS, 0);
-			if (conciertos[indiceConcierto][1].equals("heavy"))
-				creditos += actuacionesRealizadas[i][1] / DIVISOR_CREDITOS_HEAVY;
+			creditos += calcularCreditos(tipoConcierto, asistentes);
 
 			System.out.println("\tConcierto: " + conciertos[indiceConcierto][0]);
-			System.out.println("\t\tAsistentes: " + actuacionesRealizadas[i][1]);
+			System.out.println("\t\tAsistentes: " + asistentes);
 		}
 		System.out.println("BASE IMPONIBLE: " + totalFactura + " euros");
 		System.out.printf("IVA (21%%): %.2f euros\n", totalFactura * IVA);
 		System.out.printf("TOTAL FACTURA: %.2f euros\n", totalFactura * MULTIPLICADOR_TOTAL);
 		System.out.println("Créditos obtenidos: " + creditos);
+	}
+	
+	private static Double calcularImporteActuacion(TipoConcierto tipo, Integer asistentes) {
+		Double importe = 0d;
+		
+		switch (tipo) {
+			case HEAVY:
+				importe = BASE_HEAVY;
+				if (asistentes > UMBRAL_HEAVY)
+					importe += EXTRA_HEAVY * (asistentes - UMBRAL_HEAVY);
+				break;
+			case ROCK:
+				importe = BASE_ROCK;
+				if (asistentes > UMBRAL_ROCK)
+					importe += EXTRA_ROCK * (asistentes - UMBRAL_ROCK);
+				break;
+		}
+		
+		return importe;
+	}
+	
+	private static Integer calcularCreditos(TipoConcierto tipo, Integer asistentes) {
+		Integer creditos = Math.max(asistentes - UMBRAL_CREDITOS, 0);
+		
+		if (tipo == TipoConcierto.HEAVY) {
+			creditos += asistentes / DIVISOR_CREDITOS_HEAVY;
+		}
+		
+		return creditos;
 	}
 }
