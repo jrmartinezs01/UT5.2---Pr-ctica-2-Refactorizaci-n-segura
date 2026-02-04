@@ -1,4 +1,9 @@
+import java.util.*;
+
 public class Facturador {
+
+	// Record para actuaciones
+	record Actuacion(Integer indiceConcierto, Integer asistentes) {}
 
 	// Enum para tipos de concierto
 	enum TipoConcierto {
@@ -49,15 +54,16 @@ public class Facturador {
 
 		System.out.println("FACTURA DE ACTUACIONES");
 		System.out.println("Cliente: " + cliente);
+		
+		List<Actuacion> listaActuaciones = crearListaActuaciones(actuacionesRealizadas);
 
-		for(int i = 0; i < actuacionesRealizadas.length; i++){
-			Integer indiceConcierto = actuacionesRealizadas[i][0];
-			Integer asistentes = actuacionesRealizadas[i][1];
-			
+		for(Actuacion actuacion : listaActuaciones){
+			Integer indiceConcierto = actuacion.indiceConcierto();
+			Integer asistentes = actuacion.asistentes();
+
 			TipoConcierto tipoConcierto = TipoConcierto.fromString(conciertos[indiceConcierto][1]);
-			Double importeActuacion = calcularImporteActuacion(tipoConcierto, asistentes);
-			
-			totalFactura += importeActuacion;
+
+			totalFactura += calcularImporteActuacion(tipoConcierto, asistentes);
 			creditos += calcularCreditos(tipoConcierto, asistentes);
 
 			System.out.println("\tConcierto: " + conciertos[indiceConcierto][0]);
@@ -67,6 +73,16 @@ public class Facturador {
 		System.out.printf("IVA (21%%): %.2f euros\n", totalFactura * IVA);
 		System.out.printf("TOTAL FACTURA: %.2f euros\n", totalFactura * MULTIPLICADOR_TOTAL);
 		System.out.println("Créditos obtenidos: " + creditos);
+	}
+	
+	public static List<Actuacion> crearListaActuaciones(Integer[][] actuaciones){
+		List<Actuacion> listaActuaciones = new ArrayList<>();
+		for(Integer[] actuacion : actuaciones){
+			Integer indiceConcierto = actuacion[0];
+			Integer asistentes = actuacion[1];
+			listaActuaciones.add(new Actuacion(indiceConcierto, asistentes));
+		}
+		return listaActuaciones;
 	}
 	
 	private static Double calcularImporteActuacion(TipoConcierto tipo, Integer asistentes) {
