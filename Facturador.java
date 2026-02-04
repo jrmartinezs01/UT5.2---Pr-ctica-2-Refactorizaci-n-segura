@@ -6,7 +6,7 @@ public class Facturador {
 		ROCK;
 		
 		public static TipoConcierto fromString(String tipo) {
-			return TipoConcierto.valueOf(tipo.toUpperCase());
+			return TipoConcierto.valueOf(tipo.trim().toUpperCase());
 		}
 	}
 
@@ -70,22 +70,22 @@ public class Facturador {
 	}
 	
 	private static Double calcularImporteActuacion(TipoConcierto tipo, Integer asistentes) {
-		Double importe = 0d;
+		Double importeActuacion = 0d;
 		
 		switch (tipo) {
 			case HEAVY:
-				importe = BASE_HEAVY;
+				importeActuacion = BASE_HEAVY;
 				if (asistentes > UMBRAL_HEAVY)
-					importe += EXTRA_HEAVY * (asistentes - UMBRAL_HEAVY);
+					importeActuacion += EXTRA_HEAVY * (asistentes - UMBRAL_HEAVY);
 				break;
 			case ROCK:
-				importe = BASE_ROCK;
+				importeActuacion = BASE_ROCK;
 				if (asistentes > UMBRAL_ROCK)
-					importe += EXTRA_ROCK * (asistentes - UMBRAL_ROCK);
+					importeActuacion += EXTRA_ROCK * (asistentes - UMBRAL_ROCK);
 				break;
 		}
 		
-		return importe;
+		return importeActuacion;
 	}
 	
 	private static Integer calcularCreditos(TipoConcierto tipo, Integer asistentes) {
